@@ -211,4 +211,7 @@ targets, and relevant limitations.
 [WRITING_MODULES.md](WRITING_MODULES.md) covers the module interface for people
 writing one in C++.
 
+[BUGS.md](BUGS.md) is the chronological bug log: what failed, when, and how it
+arose. Add an entry there whenever a new failure shows up.
+
 The Galena README covers how a Resiris program gets built and run.
