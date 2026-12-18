@@ -159,6 +159,11 @@ const char* token_type_name(TokenType type) {
 
 std::vector<Token> Tokenizer::tokenize(const std::string& source) const {
     std::vector<Token> tokens;
+    // Reserve up front so the vector does not double into a large contiguous
+    // block mid-tokenization. On the ESP32 heap that growth can fail with
+    // std::bad_alloc even when total free memory is still high, because
+    // fragmentation leaves no single block big enough.
+    tokens.reserve(source.empty() ? 16u : (source.size() / 4u + 16u));
     std::vector<int> indent_stack = {0};
 
     std::vector<std::string> lines;

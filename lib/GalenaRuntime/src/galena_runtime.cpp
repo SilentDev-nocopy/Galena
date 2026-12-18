@@ -55,7 +55,9 @@ float interpreter_cpu_load() {
 // std::runtime_error and none of them carry a virtual name, so they are matched
 // with a dynamic_cast chain instead. This is the same list the Python reference
 // and the C++ port print, so the error format matches in all three places.
-const char* exception_name(const std::exception& error) {
+// Only call this for Resiris errors: dynamic_cast on a foreign std::exception
+// (e.g. std::bad_alloc) is not reliable on the ESP32 build and can crash.
+const char* exception_name(const resiris::ResirisError& error) {
     if (dynamic_cast<const resiris::ResirisSyntaxError*>(&error) != nullptr) {
         return "ResirisSyntaxError";
     }
@@ -140,7 +142,7 @@ int run_program(const char* source, const RunOptions& options) {
         resiris::write_text("Resiris: OK\n");
         return 0;
     }
-    catch (const std::exception& error) {
+    catch (const resiris::ResirisError& error) {
         const std::string message = error.what();
         // An ESP_ONLY module cannot run here, and the program is refused at its
         // include instead of continuing with the hardware calls missing. Name
@@ -154,6 +156,13 @@ int run_program(const char* source, const RunOptions& options) {
         }
         resiris::write_text(std::string(exception_name(error)) + ": " +
                             message + "\n");
+        return 1;
+    }
+    catch (const std::exception& error) {
+        // Non-Resiris failures (e.g. std::bad_alloc) must not go through
+        // exception_name(): dynamic_cast on a foreign exception can crash on the
+        // ESP32 build, masking the real error.
+        resiris::write_text(std::string("ResirisError: ") + error.what() + "\n");
         return 1;
     }
 }
