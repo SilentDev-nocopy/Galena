@@ -1,8 +1,6 @@
 # Resiris bug log
 
-A chronological record of defects found in Resiris. When something breaks, add
-a row to the table and, for a new failure mode, a short section explaining how
-it arises. Keep entries in English, as in the rest of the project.
+A chronological record of defects found in Resiris.
 
 ## Test environment
 
