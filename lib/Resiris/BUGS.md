@@ -16,6 +16,18 @@ it arises. Keep entries in English, as in the rest of the project.
 - No verdict below comes from the host runner (`make test`); every program was
   flashed to and executed on the device.
 
+## Fix summary
+
+| ID | Date found | Bug | Current solution | Status |
+|---|---|---|---|---|
+| F1 | 2026-12-17 | Large programs fail during tokenization with `std::bad_alloc` on ESP32. `Tokenizer::tokenize` grew `std::vector<Token>` without a reserve; around ~1,018 tokens the doubling step requested a 98,304 B contiguous block, but the largest free block was only 81,908 B (while ~220 KB heap was still free), so allocation failed. Affected `rsconvert_test.resy`, `features.resy`, and any ~1,000+ token program. | `lib/Resiris/System/tokenizer.cpp`: reserve token capacity up front (`source.size() / 4 + 16`) so the vector avoids a large doubling reallocation mid-tokenization. | Fixed 2026-12-18; verified on ESP32 (`rsconvert_test.resy` 83× PASS / `RSConvert failures: 0` / `Resiris: OK`; `features.resy` boots without Guru Meditation). |
+| F2 | 2026-12-17 | The real F1 exception was masked. `galena::run_program()` caught `std::exception` and identified it via a `dynamic_cast` chain in `exception_name()`. For a non-Resiris exception such as `std::bad_alloc`, that `dynamic_cast` crashed inside `__dynamic_cast` (`LoadProhibited`, `EXCVADDR=0`), causing a reboot instead of printing the error. | `lib/GalenaRuntime/src/galena_runtime.cpp`: catch `resiris::ResirisError` separately and name it with the existing `dynamic_cast` chain; catch other `std::exception`s separately and print `error.what()` directly (no `dynamic_cast`), so allocation/foreign failures are reported safely. | Fixed 2026-12-18; the original `std::bad_alloc` became visible during diagnosis and the safe handler is in place. |
+| F3 | 2026-12-17 (known risk; fixed 2026-12-18) | Long `+` chains evaluated recursively in `Interpreter::evaluate_binary()`, one C++ call per operator. On ESP32 this can overflow the `loopTask` stack (the same crash class warned about in the README / `rsnetwork_dashboard.resy` notes). | `lib/Resiris/System/interpreter.cpp`: flatten a left-associated `+` chain, evaluate the leftmost term once, then fold remaining right-hand terms iteratively with `apply_binary()`. Non-`+` operators keep the original path. | Fixed 2026-12-18; host tests pass and `a + b + ...` string/numeric chains evaluate correctly (`abcdefghij`, `15`). ESP32 stack-stress retest still recommended for very long chains. |
+| F4 | 2026-10-01 | Resiris recursion used too much native stack per call on ESP32, limiting usable recursion depth and risking `loopTask` stack overflow. `evaluate()` kept the union of expression-branch locals alive in one dispatch frame, `execute_block()` added an extra frame per call level, and parameter binding / argument-count diagnostics kept temporaries on recursive frames. | `58ba4f3`: split `evaluate()` into per-kind `noinline` helpers, inlined the block loop into call frames, and moved parameter binding/argument-count diagnostics out of line (no language/semantics change). ESP32 `-Os` measurement: simple `return descend(n-1)` 1152→816 B/call (-29%), binary `return descend(n-1)+1` 1536→1296 B/call (-16%). | Fixed 2026-10-01 (measured on ESP32; commit notes host test suite 3/3, 0 failures). |
+| F5 | 2026-10-03 | An ESP-only module could be handled incorrectly on PC: target choice was not enforced at compile time, and missing hardware calls had no safe return value (a fake value would let a script take the wrong branch). | `7856b4a`: made `Module::target()` mandatory (`EspOnly`/`EspAndPc`), made the registry refuse ESP-only modules at `<include>` on host builds before emitting output, and added `program_name`/`host_build` to `RunOptions` for a clear error. | Fixed 2026-10-03. |
+| F6 | 2026-10-06 | `lib/Resiris/System/tokenizer.cpp` used character-classification helpers but did not include `<cctype>`, so builds could fail depending on toolchain/header leakage. | `a60dcf9`: added the missing `<cctype>` include (and missing standard includes in `pc/main.cpp`). | Fixed 2026-10-06. |
+| F7 | 2026-11-25 | Host `make test` did not skip `programs/rsnetwork_dashboard.resy`; the RSNetwork module is portable, but that dashboard program requires ESP32 Wi-Fi and is device-only. | `098f286`: added `programs/rsnetwork_dashboard.resy` to `HOST_SKIP_PROGRAMS` and refreshed the generated program list/docs. | Fixed 2026-11-25. |
+
 ## Results, chronological
 
 | Time (UTC+1) | Program | Verdict | Exact error / observation | How it arises |
@@ -36,11 +48,14 @@ it arises. Keep entries in English, as in the rest of the project.
 | 15:26:49 | `recursion_depth.resy` | PASS | `1 2 1 3 2 1 4 3 2 1 5 4 3 2 1 done`, `Resiris: OK` | Five recursion levels fit the task stack; rules out stack overflow. |
 | 15:27:22 | `features.resy` | FAIL | `Guru Meditation (LoadProhibited)`, same backtrace as 15:15:45 | 3,517 B / 164 lines still crosses the token-vector limit. |
 | 15:29:23 | `rsnetwork_test.resy` | PASS | 14× `PASS`, `route info: rsnetwork-test s***w`, `RSNetwork failures: 0`, `Resiris: OK` | With a 25 s capture the Wi-Fi scan completes; earlier result was a capture-time artifact. |
-| 15:30:16 | `esp32_load_test.resy` | INCOMPLETE | `Adaptive load test started; reset the ESP32 to stop.` No crash in 12 s, but the 5 s `report_status` block never prints. | `report_timer` does not appear to fire; needs follow-up, cause not yet confirmed. |
+| 15:30:16 | `esp32_load_test.resy` | INCONCLUSIVE | `Adaptive load test started; reset the ESP32 to stop.` No crash in 12 s, but the 5 s `report_status` block never prints in that capture. | The 392 KB capture contained only two unique printable runs (banner/startup); the report text was not present. Cause not confirmed from that capture alone. |
+| 2026-12-18 03:23:43 | `rsconvert_test.resy` | PASS (after fix) | 83× `PASS`, `RSConvert failures: 0`, `Resiris: OK` | Re-run after reserving tokenizer capacity up front and splitting Resiris/non-Resiris exception handling. |
+| 2026-12-18 03:35:57 | `features.resy` | PASS (after fix) | Boots and runs; no `Guru Meditation` / reboot in a 12 s capture. | Same fix; previously crashed during tokenization. |
+| 2026-12-18 03:37:27 | `esp32_load_test.resy` | PASS | `--- ESP32 load manager ---`, `Interpreter load: 99.21099090576172%`, `Work units/frame: 1 (max 3)`, `Free memory: 252184 bytes`, `Minimum free memory: 245060 bytes`, `Uptime: 12.871438 seconds` | Re-run after the fixes; the 5 s report fires. The earlier missing report was not reproduced. |
 
 ## [1] Large programs die with `std::bad_alloc` during tokenization
 
-**Status:** open. **Affected:** `rsconvert_test.resy` (7,149 B, 130 lines),
+**Status:** fixed (2026-12-18, verified on ESP32). **Affected:** `rsconvert_test.resy` (7,149 B, 130 lines),
 `features.resy` (3,517 B, 164 lines), and any program with roughly 1,000+ tokens.
 
 **How it arises**
@@ -73,13 +88,17 @@ Decoded backtrace of the secondary crash:
 - Not the total heap size: ~220 KB was free when the allocation failed.
 - Not the module registry or startup: heap was 295,800 B before tokenization.
 
-**Ideas to investigate**
+**Fix**
 
-- Reserve capacity up front from the source length, or grow by a fixed chunk
-  instead of doubling, so no single large contiguous block is needed.
-- Reduce `Token`'s footprint (the `std::variant` dominates its 48 B).
-- Make `exception_name()` handle unknown exception types without
-  `dynamic_cast` on foreign RTTI, so the original message survives.
+- `lib/Resiris/System/tokenizer.cpp`: reserve token capacity up front
+  (`source.size() / 4 + 16`) so the vector does not double into a large
+  contiguous block mid-tokenization.
+- `lib/GalenaRuntime/src/galena_runtime.cpp`: catch `resiris::ResirisError`
+  separately and handle other `std::exception`s without `dynamic_cast`, so a
+  `std::bad_alloc` (or any other non-Resiris exception) reports its message
+  instead of crashing in `__dynamic_cast`.
+
+**Verification (ESP32, 2026-12-18):** `rsconvert_test.resy` → 83× PASS, `RSConvert failures: 0`, `Resiris: OK`. `features.resy` boots/runs with no Guru Meditation. `esp32_load_test.resy` prints its 5 s load-manager report (free memory 252184 B, min 245060 B).
 
 ## [2] Wi-Fi test can look hung with a short serial capture
 
