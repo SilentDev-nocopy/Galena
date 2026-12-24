@@ -11,3 +11,12 @@ Modules: RSStorage, RSDisplay
 MODES: 
     1. Calculator Mode
     2. App Launcher Mode
+
+
+
+
+
+    RSDisplay:
+    when used it co-responds with the connected display esp-module.
+    ##in short: when you use it, it shows the same thing on pc as the esp-display_module.
+    
