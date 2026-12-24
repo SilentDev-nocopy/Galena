@@ -50,6 +50,8 @@ A chronological record of defects found in Resiris.
 | 2026-12-18 03:23:43 | `rsconvert_test.resy` | PASS (after fix) | 83× `PASS`, `RSConvert failures: 0`, `Resiris: OK` | Re-run after reserving tokenizer capacity up front and splitting Resiris/non-Resiris exception handling. |
 | 2026-12-18 03:35:57 | `features.resy` | PASS (after fix) | Boots and runs; no `Guru Meditation` / reboot in a 12 s capture. | Same fix; previously crashed during tokenization. |
 | 2026-12-18 03:37:27 | `esp32_load_test.resy` | PASS | `--- ESP32 load manager ---`, `Interpreter load: 99.21099090576172%`, `Work units/frame: 1 (max 3)`, `Free memory: 252184 bytes`, `Minimum free memory: 245060 bytes`, `Uptime: 12.871438 seconds` | Re-run after the fixes; the 5 s report fires. The earlier missing report was not reproduced. |
+| 2026-12-24 10:31 | `rsnetwork_dashboard.resy` (after toolchain upgrade to `espressif32` 9.0.0) | FAIL | `ResirisError: std::bad_alloc` right after `before tokenize free=278148 largest=110580` | F1 regression on the new core: `sizeof(Token)` grew to 56 B and `source.size() / 4 + 16` asked for 2,390 × 56 ≈ 133,840 B for 9,496 B of mostly string-literal source, exceeding the largest free block; the program actually needs only 453 tokens (25,368 B). |
+| 2026-12-24 10:40 | `rsnetwork_dashboard.resy` (after capacity fix) | PASS | `ESP32 live dashboard`, `=== hardware report ===`, `IP: 192.168.4.1`, `Dashboard: http://192.168.4.1:8080`, continuous `uptime` ticks, no crash | Tokenizer reserve now skips string literal contents and caps capacity to the largest free heap block (`largest - 1024` / `sizeof(Token)`). |
 
 ## [1] Large programs die with `std::bad_alloc` during tokenization
 
@@ -97,6 +99,8 @@ Decoded backtrace of the secondary crash:
   instead of crashing in `__dynamic_cast`.
 
 **Verification (ESP32, 2026-12-18):** `rsconvert_test.resy` → 83× PASS, `RSConvert failures: 0`, `Resiris: OK`. `features.resy` boots/runs with no Guru Meditation. `esp32_load_test.resy` prints its 5 s load-manager report (free memory 252184 B, min 245060 B).
+
+**Follow-up (2026-12-24, `espressif32` 9.0.0 / Arduino core 4.4.0):** the raw-source estimate over-reserved on programs with long string literals: `rsnetwork_dashboard.resy` (9,496 B, 453 tokens) reserved 2,390 × 56 B = 133,840 B with only 110,580 B contiguous free, so `reserve()` itself threw `std::bad_alloc`. `estimate_token_capacity()` now skips bytes inside string literals, and on `ARDUINO` the reserved capacity is capped to `(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) - 1024) / sizeof(Token)`. Verified on ESP32: dashboard boots and serves its AP/homepage; all 17 programs re-tested on hardware.
 
 ## [2] Wi-Fi test can look hung with a short serial capture
 

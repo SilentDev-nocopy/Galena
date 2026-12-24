@@ -58,8 +58,7 @@ it turns `lib/Resiris/modules/*.hpp` into
 
 The firmware is built and verified against `platform = espressif32` 9.0.0 with
 `framework-arduinoespressif32` 4.40000.0 (Arduino core 4.0.0) and
-`toolchain-xtensa-esp-elf` 15.2.0. Two changes in `platformio.ini` and the
-modules go with that upgrade:
+`toolchain-xtensa-esp-elf` 15.2.0. Three changes go with that upgrade:
 
 - `board_build.partitions = huge_app.csv` gives the app a 3 MB partition on the
   4 MB ESP32. The default `esp32dev` table allows only 1.25 MB, which the newer
@@ -67,6 +66,12 @@ modules go with that upgrade:
 - `rssystem.cpp` includes `<esp_chip_info.h>` explicitly, because Arduino core
   3.x and newer no longer pull it in through `<Arduino.h>`; `rsnetwork.cpp` uses
   `WiFiServer::accept()`, the current name for the deprecated `available()`.
+- `lib/Resiris/System/tokenizer.cpp` estimates token capacity while skipping
+  string literal contents and caps `reserve()` to the largest free heap block.
+  On the new core a `Token` is 56 B, so sizing `reserve()` from raw source
+  length made `rsnetwork_dashboard.resy` (long embedded HTML/JS strings) ask
+  for ~134 KB up front and fail with `std::bad_alloc` even though only ~25 KB
+  of tokens were needed.
 
 Pinning `platform = espressif32@6.x` in `platformio.ini` restores the older
 Arduino core 2.x, which fits the default 1.25 MB partition table.

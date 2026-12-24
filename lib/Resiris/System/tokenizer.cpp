@@ -7,6 +7,10 @@
 
 #include "System/syntax_error.hpp"
 
+#if defined(ARDUINO)
+#include <esp_heap_caps.h>
+#endif
+
 namespace resiris {
 
 namespace {
@@ -157,13 +161,63 @@ const char* token_type_name(TokenType type) {
     return "UNKNOWN";
 }
 
+namespace {
+
+// A rough upper bound on the token count that ignores bytes inside string
+// literals: one literal, however long (e.g. an embedded HTML page), produces
+// a single STRING token, so sizing from raw source length over-reserves.
+std::size_t estimate_token_capacity(const std::string& source) {
+    std::size_t count = 16;
+    bool in_string = false;
+    char quote = '\0';
+    for (std::size_t i = 0; i < source.size(); ++i) {
+        const char c = source[i];
+        if (in_string) {
+            if (c == '\\' && i + 1 < source.size()) {
+                ++i;
+                continue;
+            }
+            if (c == quote) {
+                in_string = false;
+            }
+            continue;
+        }
+        if (c == '"' || c == '\'') {
+            in_string = true;
+            quote = c;
+            ++count;
+            continue;
+        }
+        if (c == '\n' || c == ' ' || c == '\t' || c == ',' || c == '(' ||
+            c == ')' || c == ':' || c == '[' || c == ']') {
+            ++count;
+        }
+    }
+    return count;
+}
+
+} // namespace
+
 std::vector<Token> Tokenizer::tokenize(const std::string& source) const {
     std::vector<Token> tokens;
     // Reserve up front so the vector does not double into a large contiguous
     // block mid-tokenization. On the ESP32 heap that growth can fail with
     // std::bad_alloc even when total free memory is still high, because
-    // fragmentation leaves no single block big enough.
-    tokens.reserve(source.empty() ? 16u : (source.size() / 4u + 16u));
+    // fragmentation leaves no single block big enough. Reserve a generous
+    // multiple of the estimate, but never more than the largest contiguous
+    // block the heap can actually hand over.
+    std::size_t capacity = estimate_token_capacity(source) * 2u;
+#if defined(ARDUINO)
+    const std::size_t largest =
+        heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+    if (largest > 1024u) {
+        const std::size_t max_capacity = (largest - 1024u) / sizeof(Token);
+        if (capacity > max_capacity) {
+            capacity = max_capacity;
+        }
+    }
+#endif
+    tokens.reserve(capacity < 16u ? 16u : capacity);
     std::vector<int> indent_stack = {0};
 
     std::vector<std::string> lines;
