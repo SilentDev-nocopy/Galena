@@ -31,10 +31,12 @@ void require_count(const std::vector<Value>& args, std::size_t count) {
     }
 }
 
+#if !defined(ARDUINO)
 [[noreturn]] void wifi_unavailable(const std::string& fn) {
     throw ModuleError("RSNetwork." + fn +
                       ": Wi-Fi is ESP32 only and unavailable on a PC");
 }
+#endif
 
 bool is_wifi_method(const std::string& fn) {
     return fn == "get_all_networks" || fn == "connect" || fn == "set_route_mode" ||
@@ -298,7 +300,7 @@ public:
         if (server_ == nullptr) {
             return false;
         }
-        WiFiClient client = server_->available();
+        WiFiClient client = server_->accept();
         if (!client.connected()) {
             return false;
         }

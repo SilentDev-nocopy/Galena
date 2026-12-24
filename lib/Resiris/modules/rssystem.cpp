@@ -8,6 +8,7 @@
 
 #if defined(ARDUINO)
 #include <Arduino.h>
+#include <esp_chip_info.h>
 #include <esp_partition.h>
 #endif
 

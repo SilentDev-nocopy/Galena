@@ -54,6 +54,23 @@ Pass `--no-select` to regenerate the header without touching `main.cpp`.
 it turns `lib/Resiris/modules/*.hpp` into
 `lib/GalenaRuntime/src/generated_modules.hpp`, which is the whole module list.
 
+### ESP32 toolchain version
+
+The firmware is built and verified against `platform = espressif32` 9.0.0 with
+`framework-arduinoespressif32` 4.40000.0 (Arduino core 4.0.0) and
+`toolchain-xtensa-esp-elf` 15.2.0. Two changes in `platformio.ini` and the
+modules go with that upgrade:
+
+- `board_build.partitions = huge_app.csv` gives the app a 3 MB partition on the
+  4 MB ESP32. The default `esp32dev` table allows only 1.25 MB, which the newer
+  core's Wi-Fi/IDF libraries plus the embedded programs exceed (~1.42 MB).
+- `rssystem.cpp` includes `<esp_chip_info.h>` explicitly, because Arduino core
+  3.x and newer no longer pull it in through `<Arduino.h>`; `rsnetwork.cpp` uses
+  `WiFiServer::accept()`, the current name for the deprecated `available()`.
+
+Pinning `platform = espressif32@6.x` in `platformio.ini` restores the older
+Arduino core 2.x, which fits the default 1.25 MB partition table.
+
 ### Running on a PC
 
 The same interpreter runs on a desktop, so a program can be developed and
