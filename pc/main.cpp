@@ -34,6 +34,9 @@ constexpr int kUsageError = 2;
 constexpr const char* kVersion = "1.10-cpp";
 constexpr const char* kDefaultMainCpp = "esp32/main.cpp";
 
+constexpr const char* kPurple = "\033[35m";
+constexpr const char* kReset = "\033[0m";
+
 // Set by Ctrl+C and polled by the interpreter's PROCESS() frame loop.
 volatile std::sig_atomic_t g_interrupted = 0;
 
@@ -142,13 +145,26 @@ std::string selected_identifier(const std::string& path) {
     return std::string();
 }
 
+void print_banner() {
+    std::cout << kPurple
+              << " ██████╗   █████╗  ██╗      ███████╗ ███╗   ██╗  █████╗ \n"
+                 "██╔════╝  ██╔══██╗ ██║      ██╔════╝ ████╗  ██║ ██╔══██╗\n"
+                 "██║  ███╗ ███████║ ██║      █████╗   ██╔██╗ ██║ ███████║\n"
+                 "██║   ██║ ██╔══██║ ██║      ██╔══╝   ██║╚██╗██║ ██╔══██║\n"
+                 "╚██████╔╝ ██║  ██║ ███████╗ ███████╗ ██║ ╚████║ ██║  ██║\n"
+                 " ╚═════╝  ╚═╝  ╚═╝ ╚══════╝ ╚══════╝ ╚═╝  ╚═══╝ ╚═╝  ╚═╝\n"
+              << kReset << "\n";
+    std::cout << "Galena CLI\n";
+    std::cout << "Version:" << kVersion << "\n\n";
+}
+
 void print_usage(const char* program) {
     std::cout
         << "Galena -- runs Resiris programs on a PC, without an ESP32\n\n"
         << "Usage:\n"
         << "  " << program << " <program.resy>   runs one .resy program\n"
-        << "  " << program << " --embedded        runs the program that the\n"
-        << "                          device's current build runs\n"
+        << "  " << program << " --embedded       runs the program that the\n"
+        << "                         device's current build runs\n"
         << "\n"
         << "Options:\n"
         << "  --frames <N>     how many PROCESS() lifecycle frames to run\n"
@@ -187,6 +203,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         const std::string argument = argv[i];
         if (argument == "--help" || argument == "-h") {
+            print_banner();
             print_usage(argv[0]);
             return 0;
         }
@@ -239,6 +256,7 @@ int main(int argc, char** argv) {
     }
 
     if (file.empty() && !embedded) {
+        print_banner();
         print_usage(argv[0]);
         return kUsageError;
     }
