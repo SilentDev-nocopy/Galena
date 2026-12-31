@@ -1,0 +1,60 @@
+## RSDisplay PC test. Requires Python with tkinter and a graphical display.
+## Run manually with: make run FILE=programs/rsdisplay_test.resy
+
+<include> RSDisplay
+
+c FPS float = 30.0
+v fail int = 0
+v display ModuleObject = RSDisplay.create_window()
+
+fn check_int(name, actual, expected):
+	if actual == expected:
+		print_cmd("PASS " + name)
+	else:
+		fail += 1
+		print_cmd("FAIL " + name + " expected=" + str(expected) + " actual=" + str(actual))
+
+fn check_str(name, actual, expected):
+	if actual == expected:
+		print_cmd("PASS " + name)
+	else:
+		fail += 1
+		print_cmd("FAIL " + name + " expected=" + expected + " actual=" + actual)
+
+fn check_bool(name, actual, expected):
+	if actual == expected:
+		print_cmd("PASS " + name)
+	else:
+		fail += 1
+		print_cmd("FAIL " + name)
+
+fn main():
+	print_cmd("== RSDisplay ==")
+	check_bool("not open before init", display.is_window_open(), false)
+
+	display.init_window(320, 240, "Galena Display")
+	check_bool("open after init", display.is_window_open(), true)
+	check_str("title initial", display.get_window_title(), "Galena Display")
+	check_int("width initial", display.get_window_width(), 320)
+	check_int("height initial", display.get_window_height(), 240)
+
+	display.set_window_title("Galena Display 2")
+	check_str("title changed", display.get_window_title(), "Galena Display 2")
+	display.set_window_size(400, 300)
+	check_int("width resized", display.get_window_width(), 400)
+	check_int("height resized", display.get_window_height(), 300)
+
+	display.clear_window(10, 20, 30).draw_pixel(1, 2, 255, 0, 0).draw_line(0, 0, 100, 100, 200, 100, 50).draw_rectangle(5, 5, 40, 20, 0, 255, 0).fill_rectangle(50, 60, 70, 80, 10, 20, 200).draw_text(10, 10, "hello tk line 1\nline 2 \\ end", 255, 255, 255, 16)
+	check_bool("open after drawing", display.process(), true)
+	check_bool("open query", display.is_window_open(), true)
+
+	display.close_window()
+	check_bool("closed after close_window", display.is_window_open(), false)
+	print_cmd("failures: " + str(fail))
+
+START():
+	main()
+
+PROCESS(FPS):
+	if display.is_window_open():
+		v open bool = display.process()

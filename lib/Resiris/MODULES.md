@@ -7,7 +7,7 @@ its own folder with its reference beside the native implementation:
 |---|---|---|
 | `RSMath` | Math operations not built into the language | [RSMath](modules/RSMath/README.md) |
 | `RSBase` | Timer handles, timeout callbacks, and collections (`list`, `dict`) | [RSBase](modules/RSBase/README.md) |
-| `RSDisplay` | Native window and drawing (spec; PC backend via Python + Tk) | [RSDisplay](modules/RSDisplay/README.md) |
+| `RSDisplay` | Native window and drawing (PC via Python + Tk; ESP32 pending) | [RSDisplay](modules/RSDisplay/README.md) |
 | `RSSystem` | Runtime and ESP32 system information | [RSSystem](modules/RSSystem/README.md) |
 | `RSConvert` | Text, number, encoding and binary conversions | [RSConvert](modules/RSConvert/README.md) |
 | `RSSignal` | ESP32 GPIO and ADC access | [RSSignal](modules/RSSignal/README.md) |

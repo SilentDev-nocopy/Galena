@@ -44,7 +44,9 @@ ESP_ONLY_MODULES := RSSignal
 # the web demo and the live dashboard are three: the module loads on a PC, but
 # Wi-Fi has no host implementation. Its portable server is covered by
 # programs/rsnetwork_server_test.resy.
-HOST_SKIP_PROGRAMS := programs/rsnetwork_test.resy programs/rsnetwork_webpage.resy programs/rsnetwork_dashboard.resy
+# RSDisplay's test needs Python with tkinter and a graphical display, so it is
+# run by hand rather than by `make test` on headless machines.
+HOST_SKIP_PROGRAMS := programs/rsnetwork_test.resy programs/rsnetwork_webpage.resy programs/rsnetwork_dashboard.resy programs/rsdisplay_test.resy
 
 .PHONY: all run embedded test generate clean
 
@@ -78,14 +80,15 @@ test: $(BINARY)
 	@fail=0; \
 	for program in programs/*.resy; do \
 		skip=0; \
+		reason="ESP only"; \
 		for module in $(ESP_ONLY_MODULES); do \
 			if grep -q "<include>.*$$module" "$$program"; then skip=1; fi; \
 		done; \
-		for device_test in $(HOST_SKIP_PROGRAMS); do \
-			if [ "$$program" = "$$device_test" ]; then skip=1; fi; \
+		for host_skip in $(HOST_SKIP_PROGRAMS); do \
+			if [ "$$program" = "$$host_skip" ]; then skip=1; reason="host skip"; fi; \
 		done; \
 		if [ $$skip -eq 1 ]; then \
-			echo "  skip  $$program (ESP only)"; \
+			echo "  skip  $$program ($$reason)"; \
 			continue; \
 		fi; \
 		if ./$(BINARY) $$program > /dev/null; then \

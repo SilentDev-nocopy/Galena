@@ -1,30 +1,31 @@
 # RSDisplay
 
-`RSDisplay` is planned to display graphics in a native window on PC and, later,
-on an attached ESP display module. It is **not implemented yet**: this document
-is the API specification, not a description of working behavior.
-
-On PC the backend will be **Python + Tk** (`tkinter`), running as a separate
-process driven by the native C++ module. There is no raylib dependency and no
-browser-based fallback. Windows and Linux use the same backend; the user must
-have Python with Tk available. On ESP32 the display hardware is not chosen yet,
-so all display operations will raise a `ModuleError` until the ESP backend is
-implemented.
+`RSDisplay` draws graphics in a native window on PC and is intended to draw on
+an attached ESP display module later. The **PC backend is implemented** using
+**Python + Tk** (`tkinter`) in a separate process. There is no raylib dependency
+and no browser-based fallback. Windows and Linux use the same backend; Python
+with Tk must be installed on the machine. On ESP32 the display hardware is not
+chosen yet, so all display methods raise a `ModuleError` until the device
+backend is implemented.
 
 Include with `<include> RSDisplay`. See the
 [module index](../../MODULES.md) for the other built-in modules.
 
-## Status and implementation notes
+## Implementation notes
 
 - Module target: `EspAndPc`.
-- PC backend: Python + Tk in its own file inside this module folder, planned as
-  `rsdisplay_backend.py` (kept separate so it is easy to edit). The C++ module
-  will launch Python with that script and exchange line-based commands over
-  stdin/stdout. Tk will be pumped from `process()` rather than running its own
-  `mainloop()`.
+- PC backend: [`rsdisplay_backend.py`](rsdisplay_backend.py) in this folder,
+  kept as a separate file so it is easy to edit. The C++ module starts Python
+  with `-u` and exchanges line-based commands over stdin/stdout. Tk runs no
+  `mainloop()` of its own; `process()` pumps Tk events once per frame.
+- Finding the backend script (in order): the `RSDISPLAY_BACKEND` environment
+  variable, `lib/Resiris/modules/RSDisplay/rsdisplay_backend.py` relative to
+  the working directory, then the same path relative to the executable.
+- Python interpreter: `RSDISPLAY_PYTHON` if set (used exclusively); otherwise
+  `py -3`, `python`, `python3` on Windows and `python3`, `python` elsewhere.
 - ESP backend: not implemented. Until the display hardware is known, every
-  operation that needs the display raises a `ModuleError` on the device rather
-  than silently doing nothing.
+  window/drawing method raises a `ModuleError` on the device rather than
+  silently doing nothing. `RSDisplay.create_window()` still returns a handle.
 - All arguments and return values are scalars (`int`, `bool`, `string`), as
   required by the Resiris module registry. Colors are three `int` components
   in the 0..255 range.
@@ -46,13 +47,13 @@ Include with `<include> RSDisplay`. See the
 |---|---|---|---|
 | `init_window(width int, height int, title string)` | 3 | window handle | Opens the PC window; selects/initializes the ESP display when the backend exists. |
 | `process()` | none | `bool` | Pumps Tk events and presents one frame; `true` while the window is open, `false` once closed. Call from `PROCESS(FPS)`. |
-| `is_window_open()` | none | `bool` | Reports whether the window is still open. |
+| `is_window_open()` | none | `bool` | `false` before `init_window()` and after `close_window()` or user close; `true` while the window is open. |
 | `close_window()` | none | window handle | Closes the window and stops the backend process. |
 | `set_window_title(title string)` | 1 | window handle | Changes the window title at runtime. |
 | `get_window_title()` | none | `string` | Current window title. |
 | `set_window_size(width int, height int)` | 2 | window handle | Resizes the window at runtime. |
-| `get_window_width()` | none | `int` | Current window width. |
-| `get_window_height()` | none | `int` | Current window height. |
+| `get_window_width()` | none | `int` | Current configured window width. |
+| `get_window_height()` | none | `int` | Current configured window height. |
 
 ## Drawing
 
@@ -62,17 +63,19 @@ apply to the current frame; `process()` presents them.
 | Method | Arguments | Description |
 |---|---|---|
 | `clear_window(red int, green int, blue int)` | 3 | Clears the drawing surface to the given color; does not reset the title or size. |
-| `draw_pixel(x int, y int, red int, green int, blue int)` | 6 | Draws a single pixel. |
+| `draw_pixel(x int, y int, red int, green int, blue int)` | 5 | Draws a single pixel. |
 | `draw_line(x1 int, y1 int, x2 int, y2 int, red int, green int, blue int)` | 7 | Draws a line. |
 | `draw_rectangle(x int, y int, width int, height int, red int, green int, blue int)` | 7 | Draws an outlined rectangle. |
 | `fill_rectangle(x int, y int, width int, height int, red int, green int, blue int)` | 7 | Draws a filled rectangle. |
-| `draw_text(x int, y int, text string, red int, green int, blue int, font_size int)` | 8 | Draws text. |
+| `draw_text(x int, y int, text string, red int, green int, blue int, font_size int)` | 7 | Draws text with the given Tk font size. |
 
-Coordinates are 0-based pixels with `(0, 0)` at the top-left corner. The PC
-window size defines the coordinate space; how coordinates map on the ESP
-display will be documented once its hardware and resolution are chosen.
+Coordinates are 0-based pixels with `(0, 0)` at the top-left corner, and must
+be non-negative. Window width/height, rectangle width/height and `font_size`
+must be at least 1; color components must be 0..255. The PC window size defines
+the coordinate space; how coordinates map on the ESP display will be documented
+once its hardware and resolution are chosen.
 
-## Planned usage
+## Usage
 
 ```resiris
 <include> RSDisplay
@@ -90,13 +93,13 @@ PROCESS(FPS):
 	v open bool = display.process()
 ```
 
-## Errors (planned)
+## Errors
 
-- Calling drawing/lifecycle methods before `init_window()` raises a
-  `ModuleError`.
+- Calling drawing/lifecycle methods (other than `is_window_open()`) before
+  `init_window()`, or after the window was closed, raises a `ModuleError`.
 - On PC, if Python/Tk cannot be started or `rsdisplay_backend.py` is missing,
   `init_window()` raises a `ModuleError`.
-- On ESP32, every window/drawing operation raises a `ModuleError` until the
+- On ESP32, every window/drawing method raises a `ModuleError` until the
   hardware backend is implemented.
 - Invalid coordinates, sizes, font sizes or color components raise a
   `ModuleError`.

@@ -9,6 +9,7 @@
 
 #include "modules/RSBase/rsbase.hpp"
 #include "modules/RSConvert/rsconvert.hpp"
+#include "modules/RSDisplay/rsdisplay.hpp"
 #include "modules/RSMath/rsmath.hpp"
 #include "modules/RSNetwork/rsnetwork.hpp"
 #include "modules/RSSignal/rssignal.hpp"
@@ -25,6 +26,8 @@ inline std::vector<std::shared_ptr<resiris::Module>> make_modules() {
         std::make_shared<resiris::RsBaseModule>(),
         // modules/RSConvert/rsconvert.hpp
         std::make_shared<resiris::RsConvertModule>(),
+        // modules/RSDisplay/rsdisplay.hpp
+        std::make_shared<resiris::RsDisplayModule>(),
         // modules/RSMath/rsmath.hpp
         std::make_shared<resiris::RsMathModule>(),
         // modules/RSNetwork/rsnetwork.hpp
@@ -40,12 +43,13 @@ inline std::vector<std::shared_ptr<resiris::Module>> make_modules() {
 constexpr const char* kModuleSources[] = {
     "modules/RSBase/rsbase.hpp",
     "modules/RSConvert/rsconvert.hpp",
+    "modules/RSDisplay/rsdisplay.hpp",
     "modules/RSMath/rsmath.hpp",
     "modules/RSNetwork/rsnetwork.hpp",
     "modules/RSSignal/rssignal.hpp",
     "modules/RSSystem/rssystem.hpp",
 };
 
-constexpr int kModuleCount = 6;
+constexpr int kModuleCount = 7;
 
 } // namespace galena_generated
