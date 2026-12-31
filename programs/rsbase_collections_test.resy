@@ -1,0 +1,148 @@
+## RSBase collections test (list + dict). Runs on PC and ESP32.
+## Each check prints one PASS/FAIL line and increments fail on mismatch.
+
+<include> RSBase
+
+v fail int = 0
+
+fn check_int(name, actual, expected):
+	if actual == expected:
+		print_cmd("PASS " + name)
+	else:
+		fail += 1
+		print_cmd("FAIL " + name + " expected=" + str(expected) + " actual=" + str(actual))
+
+fn check_bool(name, actual, expected):
+	if actual == expected:
+		print_cmd("PASS " + name)
+	else:
+		fail += 1
+		print_cmd("FAIL " + name)
+
+fn check_str(name, actual, expected):
+	if actual == expected:
+		print_cmd("PASS " + name)
+	else:
+		fail += 1
+		print_cmd("FAIL " + name + " expected=" + expected + " actual=" + actual)
+
+fn check_float(name, actual, expected):
+	if actual == expected:
+		print_cmd("PASS " + name)
+	else:
+		fail += 1
+		print_cmd("FAIL " + name + " expected=" + str(expected) + " actual=" + str(actual))
+
+fn main():
+	print_cmd("== RSBase list ==")
+	v a ModuleObject = RSBase.list()
+	check_int("list empty size", a.size(), 0)
+
+	a.push(10).push(20).push(30)
+	check_int("list size after push", a.size(), 3)
+	check_int("list get0", a.get(0), 10)
+	check_int("list get2", a.get(2), 30)
+	check_int("list get_last peek", a.get_last(), 30)
+	check_int("list size unchanged by get_last", a.size(), 3)
+
+	a.set(1, 99)
+	check_int("list set", a.get(1), 99)
+
+	a.insert(0, 5)
+	check_int("list insert front", a.get(0), 5)
+	check_int("list insert shifted", a.get(1), 10)
+	check_int("list size after insert", a.size(), 4)
+
+	a.insert(a.size(), 40)
+	check_int("list insert end", a.get_last(), 40)
+
+	check_bool("list has", a.has(99), true)
+	check_bool("list has missing", a.has(12345), false)
+	check_int("list index_of", a.index_of(99), 2)
+	check_int("list index_of missing", a.index_of(12345), -1)
+
+	v v0 int = a.get(0)
+	a.remove(0)
+	check_int("list read before remove", v0, 5)
+	check_int("list after remove", a.get(0), 10)
+	check_int("list size after remove", a.size(), 4)
+
+	v last int = a.get_last()
+	a.remove_last()
+	check_int("list read before remove_last", last, 40)
+	check_int("list last after remove_last", a.get_last(), 30)
+	check_int("list size after remove_last", a.size(), 3)
+
+	a.clear()
+	check_int("list clear", a.size(), 0)
+
+	## mixed scalar types in one list
+	v m ModuleObject = RSBase.list()
+	m.push(1)
+	m.push(1.5)
+	m.push("hi")
+	m.push(true)
+	check_int("mixed size", m.size(), 4)
+	check_int("mixed int", m.get(0), 1)
+	check_float("mixed float", m.get(1), 1.5)
+	check_str("mixed str", m.get(2), "hi")
+	check_bool("mixed bool", m.get(3), true)
+
+	print_cmd("== RSBase dict ==")
+	v d ModuleObject = RSBase.dict()
+	check_int("dict empty size", d.size(), 0)
+
+	d.set("name", "galena").set(1, 100).set(true, 3.5)
+	check_int("dict size", d.size(), 3)
+	check_str("dict get str key", d.get("name"), "galena")
+	check_int("dict get int key", d.get(1), 100)
+	check_float("dict get bool key", d.get(true), 3.5)
+	check_bool("dict has", d.has("name"), true)
+	check_bool("dict has missing", d.has("nope"), false)
+
+	## overwrite existing key
+	d.set("name", "resiris")
+	check_str("dict overwrite", d.get("name"), "resiris")
+	check_int("dict size after overwrite", d.size(), 3)
+
+	## strict key identity: (type, value)
+	d.set(1.0, "float key")
+	check_int("dict strict size", d.size(), 4)
+	check_int("dict int key still", d.get(1), 100)
+	check_str("dict float key distinct", d.get(1.0), "float key")
+	check_bool("dict has float key", d.has(1.0), true)
+	check_bool("dict has missing float key", RSBase.dict().has(1.0), false)
+
+	v db ModuleObject = RSBase.dict()
+	db.set(true, "bool")
+	db.set(1, "int")
+	check_str("dict bool distinct", db.get(true), "bool")
+	check_str("dict int distinct from bool", db.get(1), "int")
+	check_int("dict bool/int size", db.size(), 2)
+
+	## keys() returns a list handle in insertion order
+	v ks ModuleObject = d.keys()
+	check_int("keys size", ks.size(), 4)
+	check_str("keys 0", ks.get(0), "name")
+	check_int("keys 1", ks.get(1), 1)
+	check_bool("keys 2", ks.get(2), true)
+	check_float("keys 3", ks.get(3), 1.0)
+
+	## keys() is an independent snapshot
+	ks.push("extra")
+	check_int("keys snapshot independent", d.size(), 4)
+	check_int("keys list modified", ks.size(), 5)
+
+	d.remove("name")
+	check_int("dict size after remove", d.size(), 3)
+	check_bool("dict removed", d.has("name"), false)
+
+	d.clear()
+	check_int("dict clear", d.size(), 0)
+
+	print_cmd("failures: " + str(fail))
+	if fail != 0:
+		print_cmd("RSBase collections test: FAILED")
+
+START():
+	main()

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "System/module.hpp"
 
 namespace resiris {
@@ -16,6 +18,23 @@ struct TimerState : FrameAwareState {
     bool freed = false;
 };
 
+// Ordered, indexable list of scalar Resiris values.
+struct ListState : FrameAwareState {
+    std::vector<Value> items;
+};
+
+// Insertion-ordered dictionary of scalar keys to scalar values. Key identity is
+// strict (type, value): 1 (int), 1.0 (float), true (bool) and "1" (string) are
+// distinct keys.
+struct DictState : FrameAwareState {
+    struct Entry {
+        Value key;
+        Value value;
+    };
+
+    std::vector<Entry> entries;
+};
+
 class RsBaseModule : public Module {
 public:
     ModuleTarget target() const override { return ModuleTarget::EspAndPc; }
@@ -24,7 +43,10 @@ public:
 
     std::vector<std::string> function_names() const override {
         return {"await", "set_timer", "on_timeout", "reset_timer",
-                "stop_timer", "free_timer", "process"};
+                "stop_timer", "free_timer", "process",
+                "list", "push", "get", "get_last", "set", "insert",
+                "remove", "remove_last", "size", "clear", "has", "index_of",
+                "dict", "keys"};
     }
 
     std::map<std::string, std::string> variables() const override { return {}; }
