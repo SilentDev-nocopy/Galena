@@ -3,7 +3,7 @@
 `RSSignal` configures and reads ESP32-WROOM-32 GPIO pins. It is marked
 `EspOnly`, so a PC runtime rejects `<include> RSSignal`. It is not a simulator.
 The module exposes six functions and 26 integer GPIO constants. See the
-[module index](../MODULES.md) for the other built-in modules.
+[module index](../../MODULES.md) for the other built-in modules.
 
 ## Functions
 
@@ -61,10 +61,10 @@ print_cmd(RSSignal.get_analog_data(sensor))
 
 | Program | Wiring | Purpose |
 |---|---|---|
-| [`programs/rssignal_test.resy`](../../../programs/rssignal_test.resy) | none | Constants, mode changes, output calls, types and ADC range |
-| [`programs/rssignal_loopback_test.resy`](../../../programs/rssignal_loopback_test.resy) | GPIO4 ↔ GPIO5 | Digital output-to-input loopback |
-| [`programs/rssignal_adc_test.resy`](../../../programs/rssignal_adc_test.resy) | GPIO25 ↔ GPIO32 | Digital output-to-ADC loopback |
-| [`programs/rssignal_input_only_error.resy`](../../../programs/rssignal_input_only_error.resy) | none | Confirms GPIO34 is rejected as an output |
+| [`programs/rssignal_test.resy`](../../../../programs/rssignal_test.resy) | none | Constants, mode changes, output calls, types and ADC range |
+| [`programs/rssignal_loopback_test.resy`](../../../../programs/rssignal_loopback_test.resy) | GPIO4 ↔ GPIO5 | Digital output-to-input loopback |
+| [`programs/rssignal_adc_test.resy`](../../../../programs/rssignal_adc_test.resy) | GPIO25 ↔ GPIO32 | Digital output-to-ADC loopback |
+| [`programs/rssignal_input_only_error.resy`](../../../../programs/rssignal_input_only_error.resy) | none | Confirms GPIO34 is rejected as an output |
 
 Select a program from the normal firmware build menu and watch the serial
 monitor at 115200 baud. Positive tests should finish with `failures: 0`; the

@@ -33,31 +33,32 @@ becomes a module rather than a change to the language.
 ## Where the code lives
 
 Everything is split in two folders. `System/` is the language itself - it knows
-nothing about any specific module - and `modules/` is one folder of product
-features, where a new module goes.
+nothing about any specific module - and `modules/` holds one folder per module,
+so each module's code, documentation and any helper assets stay together.
 
 | File | Role |
 |---|---|
 | `System/module.hpp` | The `Module` base class, `ModuleSignatureError`, `ModuleRegistry` |
 | `System/value.hpp` | `Value`, `ModuleObject`, `FrameAwareState` |
 | `System/platform.hpp` | Host services, including the program clock `RSSystem` reads |
-| `modules/rsmath.hpp` / `modules/rsmath.cpp` | `RsMathModule`, the simplest real module |
-| `modules/rsbase.hpp` / `modules/rsbase.cpp` | `RsBaseModule`, a stateful module with object handles |
-| `modules/rssystem.hpp` / `modules/rssystem.cpp` | `RsSystemModule`, a module that reads the machine instead of the script |
-| `modules/rsconvert.hpp` / `modules/rsconvert.cpp` | `RsConvertModule`, text and numeric conversions |
-| `modules/rssignal.hpp` / `modules/rssignal.cpp` | `RsSignalModule`, ESP32 GPIO and ADC access |
-| `modules/rsnetwork.hpp` / `modules/rsnetwork.cpp` | `RsNetworkModule`, Wi-Fi and the HTML server |
+| `modules/RSMath/rsmath.hpp` / `rsmath.cpp` | `RsMathModule`, the simplest real module |
+| `modules/RSBase/rsbase.hpp` / `rsbase.cpp` | `RsBaseModule`, a stateful module with object handles |
+| `modules/RSSystem/rssystem.hpp` / `rssystem.cpp` | `RsSystemModule`, a module that reads the machine instead of the script |
+| `modules/RSConvert/rsconvert.hpp` / `rsconvert.cpp` | `RsConvertModule`, text and numeric conversions |
+| `modules/RSSignal/rssignal.hpp` / `rssignal.cpp` | `RsSignalModule`, ESP32 GPIO and ADC access |
+| `modules/RSNetwork/rsnetwork.hpp` / `rsnetwork.cpp` | `RsNetworkModule`, Wi-Fi and the HTML server |
 
-Each header sits beside the `.cpp` that implements it, and both are reached from
-the `lib/Resiris/` folder: `#include "System/module.hpp"`,
-`#include "modules/rsmath.hpp"`.
+Each header sits beside the `.cpp` that implements it in the module's folder,
+and both are reached from the `lib/Resiris/` folder:
+`#include "System/module.hpp"`, `#include "modules/RSMath/rsmath.hpp"`.
 
-A module implementation is **two C++ files in `modules/`**. Give each module
-its own user-facing reference at `modules/<ModuleName>.md`, then add its link
-to the [module index](MODULES.md). The documentation is not used by the build.
+A module implementation is **two C++ files in `modules/<ModuleName>/`**. Give
+each module its own user-facing reference at `modules/<ModuleName>/README.md`,
+then add its link to the [module index](MODULES.md). The documentation is not
+used by the build.
 
-`scripts/generate_modules.py` reads every header in `modules/` before each build
-and writes the registry contents into
+`scripts/generate_modules.py` reads every header in `modules/<ModuleName>/`
+before each build and writes the registry contents into
 `lib/GalenaRuntime/src/generated_modules.hpp`. A new module is therefore
 registered on PC and ESP32 without a separate registry edit. See
 [Registering it](#registering-it) for the source-file requirements.
@@ -341,10 +342,10 @@ struct TutorialState : public FrameAwareState {
 }  // namespace resiris
 ```
 
-### modules/tutorial.cpp
+### modules/Tutorial/tutorial.cpp
 
 ```cpp
-#include "modules/tutorial.hpp"
+#include "modules/Tutorial/tutorial.hpp"
 
 namespace resiris {
 
@@ -441,9 +442,9 @@ Value TutorialModule::get_constant(const std::string& name) const {
 
 ### Registering it
 
-Save the implementation files as `lib/Resiris/modules/tutorial.hpp` and
-`lib/Resiris/modules/tutorial.cpp`, and create
-`lib/Resiris/modules/Tutorial.md`. The generator registers the C++ module
+Save the implementation files as `lib/Resiris/modules/Tutorial/tutorial.hpp`
+and `lib/Resiris/modules/Tutorial/tutorial.cpp`, and create
+`lib/Resiris/modules/Tutorial/README.md`. The generator registers the C++ module
 automatically. Add the documentation link to `lib/Resiris/MODULES.md`; no
 additional registry edit is needed.
 
@@ -451,7 +452,7 @@ additional registry edit is needed.
 `lib/GalenaRuntime/src/generated_modules.hpp`:
 
 ```cpp
-#include "modules/tutorial.hpp"
+#include "modules/Tutorial/tutorial.hpp"
 
 inline std::vector<std::shared_ptr<resiris::Module>> make_modules() {
     return std::vector<std::shared_ptr<resiris::Module>>{

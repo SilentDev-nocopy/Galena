@@ -3,7 +3,7 @@
 `RSMath` provides scalar math functions and the `PI` and `E` constants. It is
 available on both PC and ESP32. Include it with `<include> RSMath`; call
 functions as `RSMath.name(...)` and constants as `RSMath[PI]`.
-See the [module index](../MODULES.md) for the other built-in modules.
+See the [module index](../../MODULES.md) for the other built-in modules.
 
 All functions take the exact number of arguments shown below. Numeric
 arguments accept `int`, `float`, or `bool` (`true` is treated as 1 and `false`

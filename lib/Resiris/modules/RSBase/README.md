@@ -2,7 +2,7 @@
 
 `RSBase` provides stateful handles for timers and for in-memory collections
 (`list` and `dict`). It is available on PC and ESP32. Include it with
-`<include> RSBase`. See the [module index](../MODULES.md) for the other
+`<include> RSBase`. See the [module index](../../MODULES.md) for the other
 built-in modules.
 
 Values stored in collections are **scalar only**: `int`, `float`, `string`, or

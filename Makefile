@@ -22,7 +22,7 @@ BINARY    := $(BUILD_DIR)/galena
 
 # Each header sits next to the .cpp that implements it, so there is one folder
 # per concern and no src/ level to remember.
-SOURCES := $(wildcard $(SYSTEM_DIR)/*.cpp) $(wildcard $(MODULES_DIR)/*.cpp) \
+SOURCES := $(wildcard $(SYSTEM_DIR)/*.cpp) $(wildcard $(MODULES_DIR)/*/*.cpp) \
            $(RUNTIME_DIR)/galena_runtime.cpp pc/main.cpp
 OBJECTS := $(SOURCES:%.cpp=$(BUILD_DIR)/%.o)
 
@@ -34,7 +34,7 @@ NATIVE_DEPS := $(RUNTIME_DIR)/generated_programs.hpp $(RUNTIME_DIR)/generated_mo
 # generated header is rebuilt from the folder. Adding a new file with an older
 # timestamp than the header will not trigger this; run `make generate` or the
 # script by hand in that case, or build the firmware, which always regenerates.
-MODULE_HEADERS := $(wildcard $(MODULES_DIR)/*.hpp)
+MODULE_HEADERS := $(wildcard $(MODULES_DIR)/*/*.hpp)
 
 # Programs that include an EspOnly module are skipped by `make test` on the
 # host. Keep the list in sync with the modules that declare ModuleTarget::EspOnly.

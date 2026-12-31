@@ -6,7 +6,7 @@ targets, while the Wi-Fi functions are ESP32 only and raise a `ModuleError` on
 a PC rather than reporting a network that does not exist.
 
 All functions take no arguments unless shown. The module exports three string
-constants and no variables. See the [module index](../MODULES.md) for the other
+constants and no variables. See the [module index](../../MODULES.md) for the other
 built-in modules.
 
 ## Constants

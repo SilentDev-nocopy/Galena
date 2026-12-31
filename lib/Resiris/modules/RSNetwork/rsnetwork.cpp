@@ -1,4 +1,4 @@
-#include "modules/rsnetwork.hpp"
+#include "modules/RSNetwork/rsnetwork.hpp"
 
 #include <algorithm>
 #include <cerrno>

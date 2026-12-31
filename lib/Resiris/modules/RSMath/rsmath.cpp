@@ -1,4 +1,4 @@
-#include "modules/rsmath.hpp"
+#include "modules/RSMath/rsmath.hpp"
 
 #include <algorithm>
 #include <cmath>

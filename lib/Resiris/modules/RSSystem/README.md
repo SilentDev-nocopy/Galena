@@ -2,7 +2,7 @@
 
 `RSSystem` reports runtime facts and ESP32 hardware information. Include it
 with `<include> RSSystem`. All functions take no arguments; the module exports
-no user constants or object methods. See the [module index](../MODULES.md) for
+no user constants or object methods. See the [module index](../../MODULES.md) for
 the other built-in modules.
 
 ## Functions available on both targets

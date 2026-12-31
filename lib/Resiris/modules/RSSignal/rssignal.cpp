@@ -1,4 +1,4 @@
-#include "modules/rssignal.hpp"
+#include "modules/RSSignal/rssignal.hpp"
 
 #include <array>
 #include <string>

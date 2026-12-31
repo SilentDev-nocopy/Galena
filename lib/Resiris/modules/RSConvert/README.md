@@ -8,7 +8,7 @@ Include with `<include> RSConvert`, then call `RSConvert.function(...)`.
 The module provides 68 functions. Every text input and decoded text result
 must be ASCII (code points 0..127); arbitrary binary data is represented as
 hex or bit strings. Invalid input raises an error rather than returning a
-partial conversion. See the [module index](../MODULES.md) for the other
+partial conversion. See the [module index](../../MODULES.md) for the other
 built-in modules.
 
 For table entries marked `int`, the implementation accepts an `int` or `bool`

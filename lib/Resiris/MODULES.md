@@ -1,16 +1,17 @@
 # Resiris modules
 
-This is the index for the six modules shipped with Resiris. Each module has
-its own reference beside the native implementation:
+This is the index for the modules shipped with Resiris. Each module lives in
+its own folder with its reference beside the native implementation:
 
 | Module | Purpose | Reference |
 |---|---|---|
-| `RSMath` | Math operations not built into the language | [RSMath.md](modules/RSMath.md) |
-| `RSBase` | Timer handles, timeout callbacks, and collections (`list`, `dict`) | [RSBase.md](modules/RSBase.md) |
-| `RSSystem` | Runtime and ESP32 system information | [RSSystem.md](modules/RSSystem.md) |
-| `RSConvert` | Text, number, encoding and binary conversions | [RSConvert.md](modules/RSConvert.md) |
-| `RSSignal` | ESP32 GPIO and ADC access | [RSSignal.md](modules/RSSignal.md) |
-| `RSNetwork` | ESP32 Wi-Fi and a portable HTML server | [RSNetwork.md](modules/RSNetwork.md) |
+| `RSMath` | Math operations not built into the language | [RSMath](modules/RSMath/README.md) |
+| `RSBase` | Timer handles, timeout callbacks, and collections (`list`, `dict`) | [RSBase](modules/RSBase/README.md) |
+| `RSDisplay` | Native window and drawing (spec; PC backend via Python + Tk) | [RSDisplay](modules/RSDisplay/README.md) |
+| `RSSystem` | Runtime and ESP32 system information | [RSSystem](modules/RSSystem/README.md) |
+| `RSConvert` | Text, number, encoding and binary conversions | [RSConvert](modules/RSConvert/README.md) |
+| `RSSignal` | ESP32 GPIO and ADC access | [RSSignal](modules/RSSignal/README.md) |
+| `RSNetwork` | ESP32 Wi-Fi and a portable HTML server | [RSNetwork](modules/RSNetwork/README.md) |
 
 Use the language reference for syntax and error behavior:
 [HOW_TO_USE.md](HOW_TO_USE.md). To implement a native module in C++, see
