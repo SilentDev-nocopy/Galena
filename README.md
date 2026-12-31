@@ -90,6 +90,19 @@ make test                     # run every PC-capable programs/*.resy
 ./build/galena --help         # all CLI options
 ```
 
+To run it by name from any directory, `install.sh` builds the binary and links
+it into `~/.local/bin/galena` (override the prefix with `--prefix <dir>`):
+
+```bash
+./install.sh                   # make + symlink ~/.local/bin/galena
+galena programs/features.resy  # works from any working directory
+./uninstall.sh                 # removes the symlink (--purge also deletes build/)
+```
+
+The link points directly at `build/galena`, so rebuilding updates the `galena`
+command automatically with no copied binary to go stale. `uninstall.sh` only
+removes the symlink; it leaves `build/` unless `--purge` is passed.
+
 The PC binary (`build/galena`) takes one `.resy` file (other extensions or a
 missing file are rejected with `ResirisError`) or `--embedded`, plus:
 
