@@ -1,5 +1,7 @@
 #pragma once
 
+#include <csignal>
+
 namespace galena {
 
 struct RunOptions {
@@ -25,6 +27,15 @@ struct RunOptions {
     // frames according to FPS. The loop only exits when the interpreter stops
     // itself (e.g. an error) or its stop flag is set.
     bool forever = false;
+
+    // Optional flag set by the host's Ctrl+C handler, polled by
+    // run_process_forever(). Null on the device.
+    const volatile std::sig_atomic_t* stop_flag = nullptr;
+
+    // PC CLI frontend dumps, printed after tokenizing/parsing and before the
+    // program runs, in the same format as the Resiris CLI's frontend visibility.
+    bool dump_tokens = false;
+    bool dump_ast = false;
 };
 
 // Runs a Resiris program to completion: tokenizing, parsing, the top level, then

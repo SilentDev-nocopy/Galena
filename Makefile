@@ -28,7 +28,8 @@ OBJECTS := $(SOURCES:%.cpp=$(BUILD_DIR)/%.o)
 
 # The host build needs no Arduino, but it does need the generated program header,
 # because --embedded uses the same selection as the firmware.
-NATIVE_DEPS := $(RUNTIME_DIR)/generated_programs.hpp $(RUNTIME_DIR)/generated_modules.hpp
+NATIVE_DEPS := $(RUNTIME_DIR)/generated_programs.hpp $(RUNTIME_DIR)/generated_modules.hpp \
+               $(RUNTIME_DIR)/galena_runtime.hpp $(RUNTIME_DIR)/frontend_dump.hpp
 
 # Adding or editing a module header changes the registry contents, so the
 # generated header is rebuilt from the folder. Adding a new file with an older

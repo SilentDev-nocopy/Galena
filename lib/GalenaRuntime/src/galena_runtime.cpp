@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include "frontend_dump.hpp"
 #include "generated_modules.hpp"
 #include "System/errors.hpp"
 #include "System/interpreter.hpp"
@@ -119,12 +120,24 @@ int run_program(const char* source, const RunOptions& options) {
         resiris::Tokenizer tokenizer;
         auto tokens = tokenizer.tokenize(source);
 
+        // Host-only frontend dumps, emitted before execution so --forever and
+        // failing programs still show their tokens/AST. Tokens are dumped before
+        // Parser takes ownership of the vector.
+        if (options.dump_tokens) {
+            resiris::write_text(dump_tokens(tokens));
+        }
+
         // Parser -> AST
         resiris::Parser parser(std::move(tokens));
         resiris::Program program = parser.parse();
 
+        if (options.dump_ast) {
+            resiris::write_text(dump_ast(program));
+        }
+
         // Interpreter
         resiris::Interpreter interpreter(registry);
+        interpreter.set_stop_flag(options.stop_flag);
         interpreter.run(program);
         cpu_seconds() += resiris::monotonic_seconds() - program_start();
 
@@ -139,7 +152,9 @@ int run_program(const char* source, const RunOptions& options) {
             }
         }
 
-        resiris::write_text("Resiris: OK\n");
+        if (options.stop_flag == nullptr || *options.stop_flag == 0) {
+            resiris::write_text("Resiris: OK\n");
+        }
         return 0;
     }
     catch (const resiris::ResirisError& error) {

@@ -87,7 +87,20 @@ make                          # build build/galena
 make run FILE=programs/features.resy   # run any .resy file
 make embedded                 # run exactly what the current device build runs
 make test                     # run every PC-capable programs/*.resy
+./build/galena --help         # all CLI options
 ```
+
+The PC binary (`build/galena`) takes one `.resy` file (other extensions or a
+missing file are rejected with `ResirisError`) or `--embedded`, plus:
+
+| Option | What it does |
+|---|---|
+| `--frames N` | Runs N `PROCESS()` frames (default 6, matching the ESP32). |
+| `--forever`, `-f` | Runs `PROCESS()` forever at `FPS`; **Ctrl+C stops cleanly**. |
+| `--main <path>` | Where to read the selected program for `--embedded` (default `esp32/main.cpp`). |
+| `--dump-tokens` | Prints the token stream before running (Resiris CLI frontend format). |
+| `--dump-ast` | Prints the parsed AST before running (Resiris CLI frontend format). |
+| `--version`, `--help` | Version / usage. |
 
 Both targets share one pipeline, `galena::run_program` in
 `lib/GalenaRuntime/src/galena_runtime.cpp`, and compile the same `lib/Resiris`
@@ -98,7 +111,8 @@ out of `esp32/main.cpp`, so it cannot drift from the firmware. The number of
 `PROCESS()` lifecycle frames defaults to 6 on both, and `--frames N` overrides
 it.
 
-Exit codes are 0 for success, 1 when the program raised, 2 for a usage error.
+Exit codes are 0 for success (including a clean Ctrl+C stop), 1 when the program
+raised or the file is invalid, 2 for a usage error.
 
 `--frames` exists because the ESP32 build hard-codes six frames: a program with
 no `PROCESS` block behaves the same at any count, but a timer-driven one needs
@@ -106,8 +120,10 @@ more frames to see its callbacks fire. Raise it when iterating on a program
 whose timers you want to watch repeatedly.
 
 `make test` skips programs that include an `EspOnly` module, because those can
-only run on the device. The skip list is `ESP_ONLY_MODULES` in the `Makefile`;
-add a module there when a new hardware-only module appears.
+only run on the device, and programs listed in `HOST_SKIP_PROGRAMS` that need a
+graphical display or special setup (such as `programs/rsdisplay_test.resy`).
+Add an ESP-only module to `ESP_ONLY_MODULES` in the `Makefile`; add a
+host-only-test program to `HOST_SKIP_PROGRAMS`.
 
 ### ESP32 hardware tests
 
