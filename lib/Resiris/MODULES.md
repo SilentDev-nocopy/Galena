@@ -6,7 +6,7 @@ its own reference beside the native implementation:
 | Module | Purpose | Reference |
 |---|---|---|
 | `RSMath` | Math operations not built into the language | [RSMath.md](modules/RSMath.md) |
-| `RSBase` | Timer handles and timeout callbacks | [RSBase.md](modules/RSBase.md) |
+| `RSBase` | Timer handles, timeout callbacks, and collections (`list`, `dict`) | [RSBase.md](modules/RSBase.md) |
 | `RSSystem` | Runtime and ESP32 system information | [RSSystem.md](modules/RSSystem.md) |
 | `RSConvert` | Text, number, encoding and binary conversions | [RSConvert.md](modules/RSConvert.md) |
 | `RSSignal` | ESP32 GPIO and ADC access | [RSSignal.md](modules/RSSignal.md) |

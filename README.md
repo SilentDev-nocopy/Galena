@@ -17,7 +17,7 @@ plan does not exist yet.
 |---|---|
 | Resiris tokenizer, parser, interpreter | implemented, runs on the device |
 | `RSMath` module - 29 math functions, `PI`, `E` | implemented |
-| `RSBase` module - 7 timer functions | implemented |
+| `RSBase` module - timers and collections (list, dict) | implemented |
 | `RSSystem` module - 15 machine-fact functions, 4 portable | implemented |
 | `RSConvert` module - 68 text, number and encoding conversions | implemented |
 | `RSSignal` module - 6 GPIO functions and 26 pin constants | implemented, ESP32 only |

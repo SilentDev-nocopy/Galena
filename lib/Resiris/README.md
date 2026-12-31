@@ -195,7 +195,8 @@ can tell a syntax error from a type error or a module error.
 | Modules | `RSMath`, `RSBase`, `RSSystem`, `RSConvert`, `RSSignal`, `RSNetwork` |
 
 Absent on purpose or for now: no `!` operator, no power operator, no bitwise
-operators, no containers, no `null`, no comment syntax other than `##`.
+operators, no language-level container types (collections live in `RSBase` as
+module handles), no `null`, no comment syntax other than `##`.
 
 Version `1.10-cpp`, in `System/version.hpp`.
 

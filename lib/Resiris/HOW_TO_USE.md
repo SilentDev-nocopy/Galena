@@ -307,7 +307,7 @@ host decides what happens next.
 Listed here so nothing comes as a surprise:
 
 - No loops, no `break`, no `continue`
-- No arrays, lists, maps or any container type
+- No language-level arrays, lists, maps, or container syntax (collections are provided as module handles by `RSBase.list()` / `RSBase.dict()`)
 - No `null`; `Undefined` exists internally but is not a declared type
 - No `!` operator, no power operator, no bitwise operators
 - No `try`/`catch`

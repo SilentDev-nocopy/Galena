@@ -1,0 +1,20 @@
+
+new functions:
+RsBase.dict() -> Basicly its just a string. It looks like this: "callingfilename_rsbase_dict:key1:value1,key2:value1!"
+            it looks like this in fancy way:
+                "callingfilename_rsbase_dict:
+                    key1:
+                        value1
+                        value2
+
+The "!" says that its the end of the currently added key.
+
+RsBase.array()
+
+
+usage:
+<include> RsBase
+
+v d ModuleObject = RsBase.dict()
+
+d.
